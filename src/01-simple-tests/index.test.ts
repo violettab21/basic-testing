@@ -1,32 +1,81 @@
 // Uncomment the code below and write your tests
-// import { simpleCalculator, Action } from './index';
+import { simpleCalculator, Action } from './index';
 
 describe('simpleCalculator tests', () => {
   test('should add two numbers', () => {
-    // Write your test here
+    const numberA = 1;
+    const numberB = 2;
+    const result = simpleCalculator({
+      a: numberA,
+      b: numberB,
+      action: Action.Add,
+    });
+    expect(result).toBe(numberA + numberB);
   });
 
   test('should subtract two numbers', () => {
-    // Write your test here
+    const numberA = 10;
+    const numberB = 1;
+    const result = simpleCalculator({
+      a: numberA,
+      b: numberB,
+      action: Action.Subtract,
+    });
+    expect(result).toBe(numberA - numberB);
   });
 
   test('should multiply two numbers', () => {
-    // Write your test here
+    const numberA = 10;
+    const numberB = 2;
+    const result = simpleCalculator({
+      a: numberA,
+      b: numberB,
+      action: Action.Multiply,
+    });
+    expect(result).toBe(numberA * numberB);
   });
 
   test('should divide two numbers', () => {
-    // Write your test here
+    const numberA = 10;
+    const numberB = 2;
+    const result = simpleCalculator({
+      a: numberA,
+      b: numberB,
+      action: Action.Divide,
+    });
+    expect(result).toBe(numberA / numberB);
   });
 
   test('should exponentiate two numbers', () => {
-    // Write your test here
+    const numberA = 10;
+    const numberB = 2;
+    const result = simpleCalculator({
+      a: numberA,
+      b: numberB,
+      action: Action.Exponentiate,
+    });
+    expect(result).toBe(numberA ** numberB);
   });
 
   test('should return null for invalid action', () => {
-    // Write your test here
+    const numberA = 10;
+    const numberB = 2;
+    const result = simpleCalculator({
+      a: numberA,
+      b: numberB,
+      action: 'InvalidAction',
+    });
+    expect(result).toBeNull();
   });
 
   test('should return null for invalid arguments', () => {
-    // Write your test here
+    const numberA = 'test';
+    const numberB = 'hello';
+    const result = simpleCalculator({
+      a: numberA,
+      b: numberB,
+      action: Action.Add,
+    });
+    expect(result).toBeNull();
   });
 });
