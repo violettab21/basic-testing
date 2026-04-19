@@ -4,7 +4,15 @@ import {
   InsufficientFundsError,
   SynchronizationFailedError,
 } from '.';
-const lodash = require('lodash');
+import * as lodash from 'lodash';
+
+jest.mock('lodash', () => {
+  const originalModule = jest.requireActual<typeof import('lodash')>('lodash');
+  return {
+    ...originalModule,
+    random: jest.fn() as jest.Mock,
+  };
+});
 
 describe('BankAccount', () => {
   test('should create account with initial balance', () => {
@@ -66,8 +74,9 @@ describe('BankAccount', () => {
 
   test('fetchBalance should return number in case if request did not failed', async () => {
     const account1 = getBankAccount(0);
-    const spy = jest.spyOn(lodash, 'random');
-    spy.mockReturnValueOnce(100).mockReturnValueOnce(1);
+    (lodash.random as jest.Mock)
+      .mockReturnValueOnce(100)
+      .mockReturnValueOnce(1);
 
     try {
       const res = await account1.fetchBalance();
@@ -78,8 +87,9 @@ describe('BankAccount', () => {
 
   test('should set new balance if fetchBalance returned number', async () => {
     const account1 = getBankAccount(0);
-    const spy = jest.spyOn(lodash, 'random');
-    spy.mockReturnValueOnce(100).mockReturnValueOnce(1);
+    (lodash.random as jest.Mock)
+      .mockReturnValueOnce(100)
+      .mockReturnValueOnce(1);
     try {
       await account1.synchronizeBalance();
       expect(account1.getBalance()).toBe(100);
@@ -88,8 +98,9 @@ describe('BankAccount', () => {
 
   test('should throw SynchronizationFailedError if fetchBalance returned null', async () => {
     const account1 = getBankAccount(0);
-    const spy = jest.spyOn(lodash, 'random');
-    spy.mockReturnValueOnce(100).mockReturnValueOnce(0);
+    (lodash.random as jest.Mock)
+      .mockReturnValueOnce(100)
+      .mockReturnValueOnce(0);
     await expect(account1.synchronizeBalance()).rejects.toThrow(
       new SynchronizationFailedError(),
     );

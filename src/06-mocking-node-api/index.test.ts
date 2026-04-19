@@ -1,8 +1,33 @@
 // Uncomment the code below and write your tests
 import { readFileAsynchronously, doStuffByTimeout, doStuffByInterval } from '.';
-const path = require('path');
-const fs = require('fs');
-const fsPromises = require('fs/promises');
+import * as fs from 'fs';
+import * as fsPromises from 'fs/promises';
+import * as path from 'path';
+
+jest.mock('path', () => {
+  const originalModule = jest.requireActual<typeof import('path')>('path');
+  return {
+    ...originalModule,
+    join: jest.fn() as jest.Mock,
+  };
+});
+
+jest.mock('fs', () => {
+  const originalModule = jest.requireActual<typeof import('fs')>('fs');
+  return {
+    ...originalModule,
+    existsSync: jest.fn() as jest.Mock,
+  };
+});
+
+jest.mock('fs/promises', () => {
+  const originalModule =
+    jest.requireActual<typeof import('fs/promises')>('fs/promises');
+  return {
+    ...originalModule,
+    readFile: jest.fn() as jest.Mock,
+  };
+});
 
 describe('doStuffByTimeout', () => {
   beforeAll(() => {
@@ -60,19 +85,18 @@ describe('doStuffByInterval', () => {
 
 describe('readFileAsynchronously', () => {
   test('should call join with pathToFile', async () => {
-    const spy = jest.spyOn(path, 'join');
     await readFileAsynchronously('test/path');
-    expect(spy).toHaveBeenCalledWith(__dirname, 'test/path');
+    expect(path.join).toHaveBeenCalledWith(__dirname, 'test/path');
   });
 
   test('should return null if file does not exist', async () => {
-    jest.spyOn(fs, 'existsSync').mockReturnValue(false);
+    (fs.existsSync as jest.Mock).mockReturnValue(false);
     await expect(readFileAsynchronously('test/path')).resolves.toBeNull();
   });
 
   test('should return file content if file exists', async () => {
-    jest.spyOn(fs, 'existsSync').mockReturnValue(true);
-    jest.spyOn(fsPromises, 'readFile').mockReturnValue('content');
+    (fs.existsSync as jest.Mock).mockReturnValue(true);
+    (fsPromises.readFile as jest.Mock).mockResolvedValue('content');
     await expect(readFileAsynchronously('test/path')).resolves.toBe('content');
   });
 });
